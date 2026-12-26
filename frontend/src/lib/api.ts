@@ -1,0 +1,157 @@
+import axios from "axios";
+import { getSupabaseClient } from "@/lib/supabase";
+import type {
+  ChatRequest,
+  ChatResponse,
+  CropPredictionRequest,
+  CropPredictionResponse,
+  DiseasePredictionResponse,
+  HealthResponse,
+  HistoryResponse,
+  SoilAnalyzeRequest,
+  SoilAnalyzeResponse,
+} from "@/types/api";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+export const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 30000,
+});
+
+apiClient.interceptors.request.use(async (config) => {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return config;
+});
+
+export function extractApiError(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    const payload = error.response?.data as
+      | { error?: { message?: string }; detail?: string | { message?: string } }
+      | undefined;
+    if (payload?.error?.message) return payload.error.message;
+    if (typeof payload?.detail === "string") return payload.detail;
+    if (payload?.detail && typeof payload.detail === "object" && payload.detail.message) {
+      return payload.detail.message;
+    }
+    if (error.code === "ERR_NETWORK") {
+      return `Unable to reach FastAPI backend at ${API_BASE_URL}. Ensure the backend server is running.`;
+    }
+    return error.message;
+  }
+  if (error instanceof Error) return error.message;
+  return "An unexpected error occurred.";
+}
+
+export async function fetchHealth(): Promise<HealthResponse> {
+  const { data } = await apiClient.get<HealthResponse>("/api/health");
+  return data;
+}
+
+export async function predictCrop(payload: CropPredictionRequest): Promise<CropPredictionResponse> {
+  try {
+    const { data } = await apiClient.post<CropPredictionResponse>("/api/crop/predict", payload);
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 503) {
+      const body = error.response.data as { error?: { code?: string; message?: string } } | undefined;
+      if (body?.error?.code === "CROP_MODEL_UNAVAILABLE") {
+        return {
+          model_available: false,
+          recommended_crop: null,
+          top_predictions: [],
+          confidence: null,
+          dataset_prediction_note: body.error.message || "Crop model is not loaded yet.",
+          general_crop_explanation: null,
+          input_summary: {
+            nitrogen_kg_ha: payload.nitrogen,
+            phosphorus_kg_ha: payload.phosphorus,
+            potassium_kg_ha: payload.potassium,
+            temperature_c: payload.temperature,
+            humidity_pct: payload.humidity,
+            ph: payload.ph,
+            rainfall_mm: payload.rainfall,
+          },
+          model_name: null,
+          model_version: null,
+          evaluated_test_accuracy: null,
+          unavailable_reason: body.error.message || "Crop model artifact is missing.",
+          saved_to_db: false,
+          record_id: null,
+        };
+      }
+    }
+    throw error;
+  }
+}
+
+export async function predictDisease(file: File): Promise<DiseasePredictionResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  try {
+    const { data } = await apiClient.post<DiseasePredictionResponse>("/api/disease/predict", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 503) {
+      const body = error.response.data as {
+        error?: {
+          code?: string;
+          message?: string;
+          details?: {
+            leaf_check?: DiseasePredictionResponse["leaf_check"];
+            warnings?: string[];
+            disclaimer?: string;
+          };
+        };
+      } | undefined;
+      if (body?.error?.code === "DISEASE_MODEL_UNAVAILABLE") {
+        return {
+          model_available: false,
+          image_filename: file.name,
+          predicted_class: null,
+          crop_name: null,
+          disease_name: null,
+          confidence: null,
+          is_low_confidence: false,
+          leaf_check: body.error.details?.leaf_check ?? null,
+          basic_symptoms: null,
+          prevention_guidance: null,
+          supported_classes: [],
+          model_version: null,
+          warnings: body.error.details?.warnings ?? [],
+          disclaimer:
+            body.error.details?.disclaimer ||
+            "Screening assistance only — not a professional plant pathology diagnosis.",
+          unavailable_reason: body.error.message || "Plant disease model artifact is missing.",
+          saved_to_db: false,
+          record_id: null,
+        };
+      }
+    }
+    throw error;
+  }
+}
+
+export async function sendChatMessage(payload: ChatRequest): Promise<ChatResponse> {
+  const { data } = await apiClient.post<ChatResponse>("/api/chat", payload);
+  return data;
+}
+
+export async function analyzeSoil(payload: SoilAnalyzeRequest): Promise<SoilAnalyzeResponse> {
+  const { data } = await apiClient.post<SoilAnalyzeResponse>("/api/soil/analyze", payload);
+  return data;
+}
+
+export async function fetchHistory(limit = 50): Promise<HistoryResponse> {
+  const { data } = await apiClient.get<HistoryResponse>("/api/history", { params: { limit } });
+  return data;
+}

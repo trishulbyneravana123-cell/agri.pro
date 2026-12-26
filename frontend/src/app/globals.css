@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-agri-primary: #166534;
+  --color-agri-accent: #22C55E;
+  --color-agri-bg: #F0FDF4;
+  --color-agri-gold: #CA8A04;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --background: #F0FDF4;
+  --foreground: #0F2417;
+  --card: #FFFFFF;
+  --card-border: #DCFCE7;
+  --muted: #4B6B56;
+}
+
+.dark {
+  --background: #07130C;
+  --foreground: #ECFDF5;
+  --card: #0E2216;
+  --card-border: #1C3D29;
+  --muted: #93B8A0;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(22, 101, 52, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(22, 101, 52, 0.48);
+}

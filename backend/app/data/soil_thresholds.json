@@ -1,0 +1,52 @@
+{
+  "references": [
+    "ICAR / Department of Agriculture & Farmers Welfare (India) - Soil Health Card Standard Fertility Ratings (Available N, P, K in kg/ha and Organic Carbon %).",
+    "USDA-NRCS Soil Survey Manual - Soil Reaction (pH) Descriptive Classes."
+  ],
+  "nutrients": {
+    "nitrogen_kg_ha": {
+      "unit": "kg/ha",
+      "low_max": 280.0,
+      "medium_max": 560.0,
+      "ranges_label": "Low: < 280 kg/ha | Medium: 280 - 560 kg/ha | High: > 560 kg/ha"
+    },
+    "phosphorus_kg_ha": {
+      "unit": "kg/ha",
+      "low_max": 10.0,
+      "medium_max": 25.0,
+      "ranges_label": "Low: < 10 kg/ha | Medium: 10 - 25 kg/ha | High: > 25 kg/ha"
+    },
+    "potassium_kg_ha": {
+      "unit": "kg/ha",
+      "low_max": 108.0,
+      "medium_max": 280.0,
+      "ranges_label": "Low: < 108 kg/ha | Medium: 108 - 280 kg/ha | High: > 280 kg/ha"
+    },
+    "organic_carbon_pct": {
+      "unit": "%",
+      "low_max": 0.50,
+      "medium_max": 0.75,
+      "ranges_label": "Low: < 0.50% | Medium: 0.50 - 0.75% | High: > 0.75%"
+    }
+  },
+  "ph_classes": [
+    { "min": 0.0, "max": 4.5, "label": "Extremely Acidic", "note": "Severe acidity may cause aluminum/manganese toxicity and reduce phosphorus, calcium, and magnesium availability." },
+    { "min": 4.5, "max": 5.5, "label": "Strongly Acidic", "note": "Acidic reaction can limit microbial nitrogen fixation and phosphorus uptake; liming evaluation with a local soil lab is recommended." },
+    { "min": 5.5, "max": 6.0, "label": "Moderately Acidic", "note": "Suitable for acid-tolerant crops like coffee or tea, though pulses and vegetables may benefit from organic matter or lime assessment." },
+    { "min": 6.0, "max": 6.5, "label": "Slightly Acidic", "note": "Favorable pH range for most field and horticultural crops with good availability of major nutrients." },
+    { "min": 6.5, "max": 7.3, "label": "Neutral", "note": "Optimal reaction range for macronutrient and micronutrient availability across most crops." },
+    { "min": 7.3, "max": 7.8, "label": "Slightly Alkaline", "note": "Generally productive, though iron, zinc, and phosphorus availability can begin declining in calcareous soils." },
+    { "min": 7.8, "max": 8.4, "label": "Moderately Alkaline", "note": "Elevated alkalinity may restrict micronutrients (Zn, Fe, Mn) and phosphorus; consider organic manures and gypsum/drainage assessment if sodic." },
+    { "min": 8.4, "max": 14.0, "label": "Strongly to Very Strongly Alkaline", "note": "High risk of micronutrient deficiency and salinity/sodicity stress; laboratory ESP/EC testing is essential before reclamation." }
+  ],
+  "crops": {
+    "rice": "Rice tolerates slightly acidic to neutral pH (5.5-7.0) under flooded or puddled conditions. Split nitrogen applications at basal, active tillering, and panicle initiation reduce leaching losses.",
+    "wheat": "Wheat performs best in neutral to slightly alkaline well-drained soils (6.0-7.5). Phosphorus is critical at sowing for root establishment.",
+    "maize": "Maize has high nitrogen and zinc sensitivity; ensure adequate basal phosphorus and split nitrogen alongside organic matter.",
+    "cotton": "Cotton prefers deep, well-drained black or loamy soils (pH 6.0-8.0) and requires balanced potassium to support boll development and stress tolerance.",
+    "tomato": "Tomatoes prefer well-drained loams (pH 6.0-6.8) with steady calcium, potassium, and organic matter to help prevent blossom-end rot and support fruit quality.",
+    "potato": "Potatoes prefer slightly acidic, loose, well-drained soils (pH 5.2-6.5) with good potassium supply for tuber bulking and lower scab risk.",
+    "chickpea": "As a nitrogen-fixing legume, chickpea relies primarily on starter nitrogen, adequate phosphorus, sulfur, and well-drained neutral soils (pH 6.0-7.5).",
+    "sugarcane": "Sugarcane is a heavy feeder requiring organic manures, split nitrogen, adequate potassium, and good drainage across its long growing cycle."
+  }
+}

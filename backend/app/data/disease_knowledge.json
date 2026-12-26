@@ -1,0 +1,70 @@
+{
+  "Tomato___Early_blight": {
+    "symptoms": "Dark brown to black concentric ring lesions ('target-board' spots) usually starting on older lower leaves, often surrounded by yellowing halos.",
+    "prevention": "Remove heavily affected lower foliage, avoid overhead irrigation, mulch soil to reduce splash dispersal, rotate away from solanaceous crops, and consult local extension services before applying fungicides."
+  },
+  "Tomato___Late_blight": {
+    "symptoms": "Water-soaked, irregular pale-green to dark brown lesions on leaves and stems that can expand rapidly in cool, wet weather, sometimes with white downy growth on leaf undersides.",
+    "prevention": "Ensure wide spacing and airflow, avoid evening leaf wetness, destroy infected cull plants promptly, use certified disease-free seed/transplants, and seek urgent local agronomy guidance because late blight spreads rapidly."
+  },
+  "Tomato___Bacterial_spot": {
+    "symptoms": "Small, water-soaked greasy spots on leaves that turn dark brown or black with possible yellowing and leaf drop.",
+    "prevention": "Use disease-free seeds/transplants, avoid working in wet fields, sanitize tools, practice crop rotation, and verify approved bactericide options with local agricultural specialists."
+  },
+  "Tomato___healthy": {
+    "symptoms": "No visible blight, spot, or mosaic lesions detected on the analyzed leaf class.",
+    "prevention": "Maintain routine scouting, balanced irrigation at the root zone, clean field sanitation, and crop rotation."
+  },
+  "Potato___Early_blight": {
+    "symptoms": "Brown necrotic spots with concentric rings on older leaves that may coalesce and cause premature leaf yellowing.",
+    "prevention": "Use healthy seed tubers, maintain adequate plant nutrition and irrigation, rotate crops for 2-3 years, and remove crop debris after harvest."
+  },
+  "Potato___Late_blight": {
+    "symptoms": "Dark, water-soaked blotches on leaf tips or margins that rapidly turn brown-black; pale fungal-like growth may appear on undersides during high humidity.",
+    "prevention": "Plant certified seed tubers, hill soil well around tubers, monitor humid forecasts closely, eliminate volunteer potatoes, and consult local plant protection officers promptly."
+  },
+  "Potato___healthy": {
+    "symptoms": "Leaf surface appears consistent with healthy potato foliage in the trained model classes.",
+    "prevention": "Continue regular pest scouting, proper hilling, and clean seed tuber sourcing."
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+    "symptoms": "Long, elliptical, grayish-green to tan cigar-shaped lesions running parallel to leaf veins.",
+    "prevention": "Select tolerant hybrids, manage residue through rotation or tillage where appropriate, and consult local agronomists if lesions reach upper leaves before silking."
+  },
+  "Corn_(maize)___Common_rust_": {
+    "symptoms": "Small, cinnamon-brown powdery pustules scattered across both upper and lower leaf surfaces.",
+    "prevention": "Grow resistant maize hybrids, plant on recommended seasonal dates, and monitor severe outbreaks with local extension support."
+  },
+  "Corn_(maize)___healthy": {
+    "symptoms": "Uniform green foliage without characteristic rust pustules or necrotic blight streaks.",
+    "prevention": "Maintain balanced fertilization, weed control, and periodic field inspection."
+  },
+  "Apple___Apple_scab": {
+    "symptoms": "Olive-green to dark brown velvety spots on leaves and fruit that may cause leaf curling and premature drop.",
+    "prevention": "Rake and compost or remove fallen autumn leaves, prune canopies for air circulation, and choose scab-resistant cultivars."
+  },
+  "Apple___Black_rot": {
+    "symptoms": "Purple flecks enlarging into circular brown 'frogeye' lesions on leaves, sometimes accompanied by bark cankers or mummified fruit.",
+    "prevention": "Prune out dead wood and cankers, remove mummified fruit from the orchard, and follow local orchard sanitation guidelines."
+  },
+  "Apple___healthy": {
+    "symptoms": "Foliage matches healthy apple leaf characteristics in the model's trained classes.",
+    "prevention": "Maintain seasonal pruning, orchard floor sanitation, and balanced irrigation."
+  },
+  "Grape___Black_rot": {
+    "symptoms": "Small reddish-brown circular leaf spots with dark margins and tiny black fruiting bodies inside the lesion.",
+    "prevention": "Remove mummified berries and infected tendrils during pruning, improve canopy airflow, and consult local viticulture advisors."
+  },
+  "Grape___healthy": {
+    "symptoms": "No black rot, esca, or leaf blight patterns flagged in the trained classes.",
+    "prevention": "Keep trellised canopies well ventilated and inspect foliage after prolonged wet periods."
+  },
+  "Pepper,_bell___Bacterial_spot": {
+    "symptoms": "Water-soaked circular spots on leaves turning dark brown with raised margins on undersides, often leading to yellowing and defoliation.",
+    "prevention": "Use clean seed/transplants, avoid overhead watering, rotate out of pepper/tomato for 2-3 years, and disinfect field tools."
+  },
+  "Pepper,_bell___healthy": {
+    "symptoms": "Foliage aligns with healthy bell pepper leaf class features.",
+    "prevention": "Continue drip or furrow irrigation, clean mulching, and weekly scouting."
+  }
+}
