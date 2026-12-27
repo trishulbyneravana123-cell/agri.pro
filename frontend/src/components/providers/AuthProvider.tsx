@@ -26,8 +26,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loadProfile = useCallback(async (uid: string) => {
     const supabase = getSupabaseClient();
     if (!supabase) return;
-    const { data } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
-    if (data) {
+    try {
+      const { data, error } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
+      if (error || !data) return;
       setProfile({
         id: data.id,
         full_name: data.full_name || "",
@@ -39,6 +40,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         preferred_language: data.preferred_language || "en",
         theme_preference: data.theme_preference || "system",
       });
+    } catch {
+      // Gracefully keep profile null if profiles table is not migrated or unreachable
     }
   }, []);
 

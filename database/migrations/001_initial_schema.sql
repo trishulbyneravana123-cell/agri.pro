@@ -155,6 +155,23 @@ create index if not exists idx_chat_messages_session_created
 create index if not exists idx_chat_messages_user_created
   on public.chat_messages (user_id, created_at desc);
 
+create or replace function public.touch_chat_session()
+returns trigger
+language plpgsql
+as $$
+begin
+  update public.chat_sessions
+  set updated_at = now()
+  where id = new.session_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_chat_messages_touch_session on public.chat_messages;
+create trigger trg_chat_messages_touch_session
+  after insert on public.chat_messages
+  for each row execute function public.touch_chat_session();
+
 -- ============================================================================
 -- Row-Level Security (RLS)
 -- ============================================================================

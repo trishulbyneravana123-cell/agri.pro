@@ -1,8 +1,13 @@
+import logging
 from typing import Any, Dict, List, Optional
 import httpx
 
 from app.core.config import Settings
+from app.core.errors import AgriSenseError
 from app.core.security import AuthenticatedUser
+
+
+logger = logging.getLogger("agrisense.supabase")
 
 
 class SupabaseRestClient:
@@ -34,15 +39,32 @@ class SupabaseRestClient:
             if resp.status_code in (200, 201):
                 rows = resp.json()
                 return rows[0] if isinstance(rows, list) and rows else None
-        except httpx.HTTPError:
-            return None
+            logger.warning(
+                "Supabase insert into '%s' failed (%s): %s",
+                table,
+                resp.status_code,
+                resp.text[:200],
+            )
+        except httpx.HTTPError as exc:
+            logger.warning("Supabase insert connection error for '%s': %s", table, exc)
         return None
 
     async def select_user_records(
-        self, table: str, order_col: str = "created_at", limit: int = 50
+        self,
+        table: str,
+        order_col: str = "created_at",
+        limit: int = 50,
+        raise_on_error: bool = False,
     ) -> List[Dict[str, Any]]:
         if not self.enabled:
+            if raise_on_error:
+                raise AgriSenseError(
+                    code="SUPABASE_NOT_CONFIGURED",
+                    message="Supabase URL or publishable/anon key is not configured on the backend.",
+                    status_code=503,
+                )
             return []
+
         url = f"{self.base_url}/rest/v1/{table}"
         params = {
             "select": "*",
@@ -53,11 +75,37 @@ class SupabaseRestClient:
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
                 resp = await client.get(url, headers=self._headers(), params=params)
-            if resp.status_code == 200:
-                data = resp.json()
-                return data if isinstance(data, list) else []
-        except httpx.HTTPError:
+        except httpx.HTTPError as exc:
+            logger.warning("Supabase select connection error for '%s': %s", table, exc)
+            if raise_on_error:
+                raise AgriSenseError(
+                    code="SUPABASE_CONNECTION_ERROR",
+                    message=f"Unable to reach Supabase database: {exc}",
+                    status_code=502,
+                    details={"table": table},
+                ) from exc
             return []
+
+        if resp.status_code == 200:
+            data = resp.json()
+            return data if isinstance(data, list) else []
+
+        logger.warning(
+            "Supabase select on '%s' failed (%s): %s",
+            table,
+            resp.status_code,
+            resp.text[:200],
+        )
+        if raise_on_error:
+            raise AgriSenseError(
+                code="SUPABASE_QUERY_FAILED",
+                message=(
+                    f"Database query failed on table '{table}' (HTTP {resp.status_code}). "
+                    "Ensure database/schema.sql has been applied in your Supabase SQL Editor."
+                ),
+                status_code=502,
+                details={"table": table, "upstream_status": resp.status_code},
+            )
         return []
 
     async def ensure_chat_session(

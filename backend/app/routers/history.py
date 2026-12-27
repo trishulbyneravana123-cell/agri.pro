@@ -20,10 +20,10 @@ async def get_history_endpoint(
     db = SupabaseRestClient(settings, user)
 
     crops, diseases, soils, chats = await asyncio.gather(
-        db.select_user_records("crop_predictions", "created_at", safe_limit),
-        db.select_user_records("disease_predictions", "created_at", safe_limit),
-        db.select_user_records("soil_reports", "created_at", safe_limit),
-        db.select_user_records("chat_sessions", "updated_at", safe_limit),
+        db.select_user_records("crop_predictions", "created_at", safe_limit, raise_on_error=True),
+        db.select_user_records("disease_predictions", "created_at", safe_limit, raise_on_error=True),
+        db.select_user_records("soil_reports", "created_at", safe_limit, raise_on_error=True),
+        db.select_user_records("chat_sessions", "updated_at", safe_limit, raise_on_error=True),
     )
 
     return HistoryResponse(

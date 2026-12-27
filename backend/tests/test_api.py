@@ -2,6 +2,8 @@ import io
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from app.core.config import Settings, get_settings
+from app.core.security import AuthenticatedUser, get_required_user
 from app.main import app
 
 
@@ -125,3 +127,35 @@ def test_history_requires_authentication():
     with TestClient(app) as client:
         resp = client.get("/api/history")
     assert resp.status_code == 401
+
+
+def test_history_handles_missing_supabase_credentials_gracefully():
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        supabase_url="", supabase_key="", supabase_anon_key=""
+    )
+    try:
+        with TestClient(app) as client:
+            resp = client.get(
+                "/api/history",
+                headers={"Authorization": "Bearer dummy-token"},
+            )
+        assert resp.status_code == 503
+        assert resp.json()["error"]["code"] == "SUPABASE_NOT_CONFIGURED"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_history_does_not_fabricate_empty_data_on_supabase_error():
+    app.dependency_overrides[get_required_user] = lambda: AuthenticatedUser(
+        user_id="00000000-0000-0000-0000-000000000001",
+        email="test@example.com",
+        access_token="not-a-valid-jwt",
+    )
+    try:
+        with TestClient(app) as client:
+            resp = client.get("/api/history")
+        assert resp.status_code == 502
+        assert resp.json()["error"]["code"] == "SUPABASE_QUERY_FAILED"
+    finally:
+        app.dependency_overrides.clear()
+
