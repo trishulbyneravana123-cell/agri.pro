@@ -12,14 +12,25 @@ import type {
   SoilAnalyzeResponse,
 } from "@/types/api";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+const API_BASE_URL =
+  RAW_API_URL || (process.env.NODE_ENV !== "production" ? "http://localhost:8000" : "");
+
+export const isBackendConfigured = Boolean(API_BASE_URL);
 
 export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_BASE_URL || undefined,
   timeout: 30000,
 });
 
 apiClient.interceptors.request.use(async (config) => {
+  if (!API_BASE_URL) {
+    return Promise.reject(
+      new Error(
+        "Backend API URL (NEXT_PUBLIC_API_URL) is not configured for production. Deploy the FastAPI backend and set NEXT_PUBLIC_API_URL in Vercel."
+      )
+    );
+  }
   const supabase = getSupabaseClient();
   if (supabase) {
     const { data } = await supabase.auth.getSession();

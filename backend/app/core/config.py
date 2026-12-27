@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     environment: str = "development"
 
-    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,https://agrisenseai-red.vercel.app"
 
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"

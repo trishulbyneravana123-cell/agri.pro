@@ -128,8 +128,10 @@ Expected outputs:
 - `ALLOW_GUEST_INFERENCE=true`
 
 ### `frontend/.env.local`
-- `NEXT_PUBLIC_API_URL=http://localhost:8000`
+- `NEXT_PUBLIC_SITE_URL=http://localhost:3000` (set to `https://agrisenseai-red.vercel.app` in Vercel Production)
+- `NEXT_PUBLIC_API_URL=http://localhost:8000` (set to your live Render backend HTTPS URL in Vercel Production)
 - `NEXT_PUBLIC_SUPABASE_URL=`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY=`
 
 ---
@@ -138,8 +140,18 @@ Expected outputs:
 
 ### Supabase Setup
 1. Create a project at https://supabase.com.
-2. Run `database/migrations/001_initial_schema.sql` and `database/migrations/002_storage_policies.sql` in the Supabase SQL Editor.
-3. Add `SUPABASE_URL` and `SUPABASE_KEY` (or `SUPABASE_ANON_KEY`) to `backend/.env`, and `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `frontend/.env.local`.
+2. Run `database/schema.sql` (or `database/migrations/001_initial_schema.sql` and `002_storage_policies.sql`) in the Supabase SQL Editor.
+3. Under **Authentication → URL Configuration**:
+   - **Site URL:** `https://agrisenseai-red.vercel.app`
+   - **Redirect URLs:**
+     - `https://agrisenseai-red.vercel.app/auth/callback`
+     - `https://agrisenseai-red.vercel.app/auth/confirm`
+     - `http://localhost:3000/auth/callback` (development)
+     - `http://localhost:3000/auth/confirm` (development)
+4. Under **Authentication → Email Templates** (for reliable mobile/cross-device verification without PKCE verifier mismatch), use `token_hash`:
+   - **Confirm signup:** `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}`
+   - **Reset password:** `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&redirect_to={{ .RedirectTo }}`
+5. Add `SUPABASE_URL` and `SUPABASE_KEY` (or `SUPABASE_ANON_KEY`) to `backend/.env`, and `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to `frontend/.env.local`.
 
 ### Gemini API Setup
 1. Create an API key in Google AI Studio.

@@ -74,27 +74,35 @@ export default function AssistantPage() {
     async function loadSessions() {
       const supabase = getSupabaseClient();
       if (!supabase || !user) return;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("chat_sessions")
         .select("id, title, language, updated_at")
         .eq("user_id", user.id)
         .order("updated_at", { ascending: false })
         .limit(20);
+      if (error) {
+        notify("Could not load chat history", "Unable to retrieve saved conversations right now.", "error");
+        return;
+      }
       if (data) {
         setSessions(data as ChatSessionItem[]);
       }
     }
     loadSessions();
-  }, [user]);
+  }, [user, notify]);
 
   const loadSessionMessages = async (sid: string) => {
     const supabase = getSupabaseClient();
     if (!supabase || !user) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("chat_messages")
       .select("id, role, content")
       .eq("session_id", sid)
       .order("created_at", { ascending: true });
+    if (error) {
+      notify("Could not load conversation", "Unable to retrieve messages for this chat.", "error");
+      return;
+    }
     if (data) {
       setSessionId(sid);
       setMessages(

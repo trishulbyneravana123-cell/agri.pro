@@ -46,6 +46,14 @@ export default function SettingsPage() {
       return;
     }
 
+    if (farmSize.trim()) {
+      const parsedSize = Number(farmSize);
+      if (Number.isNaN(parsedSize) || parsedSize < 0) {
+        notify("Invalid farm size", "Farm size must be zero or a positive number.", "error");
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       const cropsArray = primaryCrops
