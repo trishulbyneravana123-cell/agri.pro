@@ -1,0 +1,10 @@
+backend/
+ml-training/
+database/
+docs/
+.git/
+**/.venv/
+**/node_modules/
+**/.next/
+.env*
+frontend/.env*
