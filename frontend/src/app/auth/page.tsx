@@ -20,10 +20,12 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setInfoMsg(null);
 
     const supabase = getSupabaseClient();
     if (!supabase) {
@@ -46,18 +48,26 @@ export default function AuthPage() {
         notify("Welcome back!", "Signed in to AgriSense AI.", "success");
         router.push("/dashboard");
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { data: { full_name: fullName.trim() } },
         });
         if (error) throw error;
-        notify(
-          "Account created",
-          "Check your email for confirmation if email verification is enabled in Supabase.",
-          "success"
-        );
-        router.push("/dashboard");
+        if (data.session) {
+          notify("Account created", "Signed in to AgriSense AI.", "success");
+          router.push("/dashboard");
+        } else {
+          setInfoMsg(
+            "Account created! Check your email inbox to confirm your email address before signing in."
+          );
+          setMode("login");
+          notify(
+            "Confirm your email",
+            "Verification link sent. Confirm your email before signing in.",
+            "info"
+          );
+        }
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Authentication failed.";
@@ -140,6 +150,12 @@ export default function AuthPage() {
           {errorMsg && (
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
               {errorMsg}
+            </div>
+          )}
+
+          {infoMsg && (
+            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200">
+              {infoMsg}
             </div>
           )}
 

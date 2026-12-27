@@ -1,9 +1,13 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const supabaseKey =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  "";
 
-export const isSupabaseConfigured = Boolean(supabaseUrl.trim() && supabaseAnonKey.trim());
+export const isSupabaseConfigured = Boolean(supabaseUrl.trim() && supabaseKey.trim());
 
 let browserClient: SupabaseClient | null = null;
 
@@ -12,13 +16,7 @@ export function getSupabaseClient(): SupabaseClient | null {
     return null;
   }
   if (!browserClient) {
-    browserClient = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-      },
-    });
+    browserClient = createBrowserClient(supabaseUrl, supabaseKey);
   }
   return browserClient;
 }

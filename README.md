@@ -114,7 +114,7 @@ Expected outputs:
 ### `backend/.env`
 - `CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000`
 - `GEMINI_API_KEY=` (required for AgriSense Assistant replies)
-- `GEMINI_MODEL=gemini-2.5-flash`
+- `GEMINI_MODEL=gemini-3.5-flash-lite`
 - `SUPABASE_URL=` (your Supabase Project URL)
 - `SUPABASE_KEY=` / `SUPABASE_ANON_KEY=` (your Supabase anon public key)
 - `SUPABASE_SERVICE_ROLE_KEY=` (optional; never expose in frontend)

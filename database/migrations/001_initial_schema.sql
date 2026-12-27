@@ -255,3 +255,13 @@ create policy "Users can insert own chat messages"
 create policy "Users can delete own chat messages"
   on public.chat_messages for delete
   using (auth.uid() = user_id);
+
+-- Ensure authenticated role has table privileges (RLS still restricts every row to auth.uid())
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, delete on public.crop_predictions to authenticated;
+grant select, insert, delete on public.disease_predictions to authenticated;
+grant select, insert, delete on public.soil_reports to authenticated;
+grant select, insert, update, delete on public.chat_sessions to authenticated;
+grant select, insert, delete on public.chat_messages to authenticated;
+
