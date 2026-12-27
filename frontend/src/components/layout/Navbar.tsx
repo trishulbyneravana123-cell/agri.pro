@@ -31,7 +31,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 dark:text-emerald-100 md:flex">
+        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 dark:text-emerald-100 lg:flex">
           <Link href="/dashboard" className="hover:text-[#166534] dark:hover:text-[#22C55E]">
             {t.nav.dashboard}
           </Link>
@@ -49,7 +49,7 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           <div className="flex items-center gap-1 rounded-xl border border-emerald-200 bg-[#F0FDF4] px-2.5 py-1.5 dark:border-emerald-900 dark:bg-[#0E2216]">
             <Globe className="h-3.5 w-3.5 text-[#166534] dark:text-[#22C55E]" />
             <select
@@ -84,7 +84,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-lg p-2 text-slate-700 dark:text-emerald-100 md:hidden"
+          className="rounded-lg p-2 text-slate-700 dark:text-emerald-100 lg:hidden"
           aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -92,7 +92,7 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-emerald-200/70 bg-white px-4 py-4 dark:border-emerald-900/50 dark:bg-[#07130C] md:hidden">
+        <div className="border-t border-emerald-200/70 bg-white px-4 py-4 dark:border-emerald-900/50 dark:bg-[#07130C] lg:hidden">
           <div className="flex flex-col gap-3 text-sm font-medium">
             <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
               {t.nav.dashboard}
