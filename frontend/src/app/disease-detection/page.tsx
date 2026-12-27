@@ -65,12 +65,14 @@ export default function DiseaseDetectionPage() {
   };
 
   const handleSubmit = async () => {
+    if (loading) return;
     if (!file) {
       setError("Please select a JPEG or PNG leaf image first.");
       return;
     }
     setLoading(true);
     setError(null);
+    setResult(null);
     try {
       const data = await predictDisease(file);
       setResult(data);
@@ -82,6 +84,7 @@ export default function DiseaseDetectionPage() {
         notify("Leaf screening complete", `${data.crop_name} — ${data.disease_name}`, "success");
       }
     } catch (err) {
+      setResult(null);
       const msg = extractApiError(err);
       setError(msg);
       notify("Upload analysis failed", msg, "error");
@@ -164,7 +167,7 @@ export default function DiseaseDetectionPage() {
             </div>
           )}
 
-          {error && <div className="mt-4"><ErrorState message={error} /></div>}
+          {error && <div className="mt-4"><ErrorState message={error} onRetry={() => void handleSubmit()} /></div>}
 
           <button
             type="button"

@@ -51,9 +51,15 @@ export default function SoilAdvisoryPage() {
     notify("Sample soil test filled", "ICAR Soil Health Card style test sample loaded.", "info");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runSoilAnalysis = async () => {
+    if (loading) return;
     setError(null);
+    setResult(null);
+
+    if ([nitrogen, phosphorus, potassium, ph].some((v) => v.trim() === "") || !cropType.trim()) {
+      setError("Please fill Nitrogen, Phosphorus, Potassium, Soil pH, and Target Crop.");
+      return;
+    }
 
     const n = Number(nitrogen);
     const p = Number(phosphorus);
@@ -61,8 +67,8 @@ export default function SoilAdvisoryPage() {
     const phVal = Number(ph);
     const ocVal = organicCarbon.trim() ? Number(organicCarbon) : undefined;
 
-    if ([n, p, k, phVal].some((v) => Number.isNaN(v))) {
-      setError("Please enter valid numeric values for N, P, K, and Soil pH.");
+    if ([n, p, k, phVal].some((v) => !Number.isFinite(v)) || (ocVal !== undefined && !Number.isFinite(ocVal))) {
+      setError("Please enter valid finite numeric values for N, P, K, Soil pH, and Organic Carbon.");
       return;
     }
 
@@ -73,19 +79,25 @@ export default function SoilAdvisoryPage() {
         phosphorus: p,
         potassium: k,
         ph: phVal,
-        crop_type: cropType,
+        crop_type: cropType.trim(),
         soil_type: soilType.trim() || undefined,
         organic_carbon: ocVal,
       });
       setResult(data);
       notify("Soil advisory generated", `pH Status: ${data.ph_classification}`, "success");
     } catch (err) {
+      setResult(null);
       const msg = extractApiError(err);
       setError(msg);
       notify("Soil analysis failed", msg, "error");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runSoilAnalysis();
   };
 
   const statusBadgeColor = (status: string) => {
@@ -225,7 +237,7 @@ export default function SoilAdvisoryPage() {
               </div>
             </div>
 
-            {error && <ErrorState message={error} />}
+            {error && <ErrorState message={error} onRetry={() => void runSoilAnalysis()} />}
 
             <button
               type="submit"
