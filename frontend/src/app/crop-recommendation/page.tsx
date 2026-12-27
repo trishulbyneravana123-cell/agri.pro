@@ -62,9 +62,10 @@ export default function CropRecommendationPage() {
     notify("Sample parameters loaded", "Explicit test values filled for model evaluation.", "info");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runPrediction = async () => {
+    if (loading) return;
     setError(null);
+    setResult(null);
 
     const parsed = {
       nitrogen: Number(form.nitrogen),
@@ -76,8 +77,41 @@ export default function CropRecommendationPage() {
       rainfall: Number(form.rainfall),
     };
 
-    if (Object.values(parsed).some((v) => Number.isNaN(v))) {
+    const rawEntries = Object.values(form);
+    if (rawEntries.some((raw) => raw.trim() === "")) {
       setError("Please fill all numeric soil and weather fields.");
+      return;
+    }
+    if (Object.values(parsed).some((v) => !Number.isFinite(v))) {
+      setError("All fields must contain valid finite numbers.");
+      return;
+    }
+    if (parsed.nitrogen < 0 || parsed.nitrogen > 300) {
+      setError("Nitrogen (N) must be between 0 and 300 kg/ha.");
+      return;
+    }
+    if (parsed.phosphorus < 0 || parsed.phosphorus > 300) {
+      setError("Phosphorus (P) must be between 0 and 300 kg/ha.");
+      return;
+    }
+    if (parsed.potassium < 0 || parsed.potassium > 350) {
+      setError("Potassium (K) must be between 0 and 350 kg/ha.");
+      return;
+    }
+    if (parsed.temperature < -5 || parsed.temperature > 60) {
+      setError("Temperature must be between -5 °C and 60 °C.");
+      return;
+    }
+    if (parsed.humidity < 0 || parsed.humidity > 100) {
+      setError("Relative humidity must be between 0% and 100%.");
+      return;
+    }
+    if (parsed.ph < 2.5 || parsed.ph > 10.5) {
+      setError("Soil pH must be between 2.5 and 10.5.");
+      return;
+    }
+    if (parsed.rainfall < 0 || parsed.rainfall > 3000) {
+      setError("Seasonal rainfall must be between 0 and 3000 mm.");
       return;
     }
 
@@ -91,12 +125,18 @@ export default function CropRecommendationPage() {
         notify("Model unavailable", "Trained crop model file is not loaded yet.", "info");
       }
     } catch (err) {
+      setResult(null);
       const msg = extractApiError(err);
       setError(msg);
       notify("Prediction failed", msg, "error");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runPrediction();
   };
 
   const fields: Array<{
@@ -167,7 +207,7 @@ export default function CropRecommendationPage() {
               ))}
             </div>
 
-            {error && <ErrorState message={error} />}
+            {error && <ErrorState message={error} onRetry={() => void runPrediction()} />}
 
             <button
               type="submit"

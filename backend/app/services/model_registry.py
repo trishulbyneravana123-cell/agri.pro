@@ -1,10 +1,14 @@
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import joblib
 
 from app.core.config import Settings
+
+
+logger = logging.getLogger("agrisense.models")
 
 
 @dataclass
@@ -33,12 +37,12 @@ class ModelRegistry:
         meta_path: Path = settings.resolve_path(settings.crop_metadata_path)
 
         if not model_path.exists():
+            logger.warning("Crop recommendation model artifact missing: %s", model_path.name)
             self.crop_model = None
             self.crop_metadata = {}
             self.crop_unavailable_reason = (
-                f"Trained crop recommendation artifact not found at '{model_path}'. "
-                "Please prepare the Crop Recommendation CSV dataset and run "
-                "ml-training/crop_recommendation/train_crop_model.py."
+                "Trained crop recommendation model is not available on the server. "
+                "Please train and deploy crop_recommendation_model.joblib."
             )
             return
 
@@ -50,9 +54,10 @@ class ModelRegistry:
                 self.crop_metadata = {}
             self.crop_unavailable_reason = None
         except Exception as exc:
+            logger.exception("Failed to load crop model artifact: %s", type(exc).__name__)
             self.crop_model = None
             self.crop_metadata = {}
-            self.crop_unavailable_reason = f"Failed to load crop model artifact: {exc}"
+            self.crop_unavailable_reason = "Crop recommendation model failed to initialize on the server."
 
     def _load_disease_model(self, settings: Settings) -> None:
         model_path: Path = settings.resolve_path(settings.disease_model_path)
@@ -60,13 +65,12 @@ class ModelRegistry:
         meta_path: Path = settings.resolve_path(settings.disease_metadata_path)
 
         if not model_path.exists() or not labels_path.exists():
+            logger.warning("Plant disease model or labels missing.")
             self.disease_model = None
             self.disease_labels = []
             self.disease_metadata = {}
             self.disease_unavailable_reason = (
-                "Trained plant disease MobileNetV2 model or class labels file not found. "
-                "Please prepare the plant leaf dataset and run "
-                "ml-training/plant_disease/train_disease_model.py."
+                "Trained plant disease MobileNetV2 model or class labels are not available on the server."
             )
             return
 
@@ -79,8 +83,7 @@ class ModelRegistry:
                 json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
             )
             self.disease_unavailable_reason = (
-                "TensorFlow runtime is not installed in the backend environment. "
-                "Install tensorflow>=2.16.1 to enable CNN leaf disease inference."
+                "TensorFlow runtime is not installed in the backend environment."
             )
             return
 
@@ -88,7 +91,6 @@ class ModelRegistry:
             self.disease_model = tf.keras.models.load_model(model_path)
             raw_labels = json.loads(labels_path.read_text(encoding="utf-8"))
             if isinstance(raw_labels, dict):
-                # Support {"0": "ClassA", ...} or {"ClassA": 0, ...}
                 if all(str(k).isdigit() for k in raw_labels.keys()):
                     self.disease_labels = [raw_labels[str(i)] for i in range(len(raw_labels))]
                 else:
@@ -105,8 +107,9 @@ class ModelRegistry:
             )
             self.disease_unavailable_reason = None
         except Exception as exc:
+            logger.exception("Failed to load plant disease model: %s", type(exc).__name__)
             self.disease_model = None
-            self.disease_unavailable_reason = f"Failed to load disease Keras model: {exc}"
+            self.disease_unavailable_reason = "Plant disease detection model failed to initialize on the server."
 
 
 registry = ModelRegistry()

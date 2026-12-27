@@ -12,22 +12,66 @@ import type {
   SoilAnalyzeResponse,
 } from "@/types/api";
 
-const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || "").trim();
-const API_BASE_URL =
-  RAW_API_URL || (process.env.NODE_ENV !== "production" ? "http://localhost:8000" : "");
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0"]);
+
+export function resolveApiBaseUrl(): { url: string; configError: string | null } {
+  const isProd = process.env.NODE_ENV === "production";
+  const raw = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+
+  if (!raw) {
+    if (!isProd) {
+      return { url: "http://localhost:8000", configError: null };
+    }
+    return {
+      url: "",
+      configError:
+        "Backend API URL (NEXT_PUBLIC_API_URL) is not configured for production. Deploy the FastAPI backend to Render and set NEXT_PUBLIC_API_URL in Vercel.",
+    };
+  }
+
+  try {
+    const normalized = raw.replace(/\/+$/, "").replace(/\/api$/i, "");
+    const parsed = new URL(normalized);
+    if (isProd) {
+      if (LOCAL_HOSTS.has(parsed.hostname.toLowerCase())) {
+        return {
+          url: "",
+          configError:
+            "Invalid NEXT_PUBLIC_API_URL in production: localhost/loopback backend URLs are not allowed.",
+        };
+      }
+      if (parsed.protocol !== "https:") {
+        return {
+          url: "",
+          configError: "Invalid NEXT_PUBLIC_API_URL in production: HTTPS is required.",
+        };
+      }
+    }
+    return { url: parsed.origin + parsed.pathname.replace(/\/+$/, ""), configError: null };
+  } catch {
+    return {
+      url: "",
+      configError: "Invalid NEXT_PUBLIC_API_URL format. Expected an absolute URL such as https://your-backend.onrender.com.",
+    };
+  }
+}
+
+const resolvedApi = resolveApiBaseUrl();
+const API_BASE_URL = resolvedApi.url;
 
 export const isBackendConfigured = Boolean(API_BASE_URL);
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL || undefined,
-  timeout: 30000,
+  timeout: 60000,
 });
 
 apiClient.interceptors.request.use(async (config) => {
   if (!API_BASE_URL) {
     return Promise.reject(
       new Error(
-        "Backend API URL (NEXT_PUBLIC_API_URL) is not configured for production. Deploy the FastAPI backend and set NEXT_PUBLIC_API_URL in Vercel."
+        resolvedApi.configError ||
+          "Backend API URL (NEXT_PUBLIC_API_URL) is not configured for production."
       )
     );
   }
@@ -44,16 +88,36 @@ apiClient.interceptors.request.use(async (config) => {
 
 export function extractApiError(error: unknown): string {
   if (axios.isAxiosError(error)) {
+    const status = error.response?.status;
     const payload = error.response?.data as
-      | { error?: { message?: string }; detail?: string | { message?: string } }
+      | {
+          error?: { message?: string };
+          detail?: string | { message?: string } | Array<{ msg?: string; loc?: unknown[] }>;
+        }
       | undefined;
+
     if (payload?.error?.message) return payload.error.message;
     if (typeof payload?.detail === "string") return payload.detail;
-    if (payload?.detail && typeof payload.detail === "object" && payload.detail.message) {
+    if (Array.isArray(payload?.detail) && payload.detail.length > 0) {
+      return payload.detail
+        .map((item) => item.msg || "Invalid input value.")
+        .join(" ");
+    }
+    if (payload?.detail && typeof payload.detail === "object" && "message" in payload.detail && payload.detail.message) {
       return payload.detail.message;
     }
+
+    if (error.code === "ECONNABORTED") {
+      return "Backend request timed out (the server may be waking up from a cold start). Please retry in a few seconds.";
+    }
     if (error.code === "ERR_NETWORK") {
-      return `Unable to reach FastAPI backend at ${API_BASE_URL}. Ensure the backend server is running.`;
+      return `Unable to reach the FastAPI backend (${API_BASE_URL || "unconfigured"}). Check that the server is running and CORS allows this site.`;
+    }
+    if (status === 422) {
+      return "Some input values are outside the supported agronomic ranges. Please review the form fields.";
+    }
+    if (status && status >= 500) {
+      return `Backend service temporarily returned HTTP ${status}. Please retry in a few moments.`;
     }
     return error.message;
   }

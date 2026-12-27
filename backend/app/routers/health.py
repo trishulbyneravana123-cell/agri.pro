@@ -4,10 +4,27 @@ from app.core.config import Settings, get_settings
 from app.services.model_registry import registry
 
 
-router = APIRouter(prefix="/api", tags=["Health"])
+router = APIRouter(tags=["Health"])
 
 
 @router.get("/health")
+async def root_health_check():
+    return {
+        "status": "ok",
+        "service": "agrisense-ai-backend",
+    }
+
+
+@router.get("/ready")
+async def readiness_check():
+    return {
+        "status": "ready" if registry.crop_model is not None else "degraded",
+        "crop_model_loaded": registry.crop_model is not None,
+        "disease_model_loaded": registry.disease_model is not None,
+    }
+
+
+@router.get("/api/health")
 async def health_check(settings: Settings = Depends(get_settings)):
     return {
         "status": "ok",

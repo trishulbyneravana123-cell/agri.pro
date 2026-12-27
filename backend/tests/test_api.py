@@ -10,11 +10,30 @@ from app.main import app
 def test_health_endpoint():
     with TestClient(app) as client:
         resp = client.get("/api/health")
+        root_h = client.get("/health")
+        ready = client.get("/ready")
     assert resp.status_code == 200
+    assert root_h.status_code == 200
+    assert root_h.json()["status"] == "ok"
+    assert ready.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
     assert "models" in body
     assert "integrations" in body
+
+
+def test_cors_allows_production_vercel_origin():
+    with TestClient(app) as client:
+        preflight = client.options(
+            "/api/crop/predict",
+            headers={
+                "Origin": "https://agrisenseai-red.vercel.app",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "Content-Type, Authorization",
+            },
+        )
+    assert preflight.status_code == 200
+    assert preflight.headers.get("access-control-allow-origin") == "https://agrisenseai-red.vercel.app"
 
 
 def test_crop_predict_honest_503_when_missing_or_200_when_trained():
@@ -22,15 +41,26 @@ def test_crop_predict_honest_503_when_missing_or_200_when_trained():
         "nitrogen": 90,
         "phosphorus": 42,
         "potassium": 43,
-        "temperature": 21.5,
-        "humidity": 82.0,
+        "temperature": 24.5,
+        "humidity": 78.0,
         "ph": 6.5,
-        "rainfall": 202.9,
+        "rainfall": 210.0,
+    }
+    screenshot_payload = {
+        "nitrogen": 0.2,
+        "phosphorus": 0.2,
+        "potassium": 45,
+        "temperature": 34,
+        "humidity": 34,
+        "ph": 2.5,
+        "rainfall": 300,
     }
     with TestClient(app) as client:
         resp = client.post("/api/crop/predict", json=payload)
+        resp_dec = client.post("/api/crop/predict", json=screenshot_payload)
 
     assert resp.status_code in (200, 503)
+    assert resp_dec.status_code in (200, 503)
     body = resp.json()
     if resp.status_code == 503:
         assert body["error"]["code"] == "CROP_MODEL_UNAVAILABLE"
@@ -39,6 +69,10 @@ def test_crop_predict_honest_503_when_missing_or_200_when_trained():
         assert body["model_available"] is True
         assert body["recommended_crop"]
         assert body["input_summary"]["nitrogen_kg_ha"] == 90
+        dec_body = resp_dec.json()
+        assert dec_body["model_available"] is True
+        assert dec_body["recommended_crop"]
+        assert dec_body["input_summary"]["nitrogen_kg_ha"] == 0.2
 
 
 def test_crop_predict_validation_rejects_invalid_ph():
