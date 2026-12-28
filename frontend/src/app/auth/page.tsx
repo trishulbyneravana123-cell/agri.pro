@@ -26,14 +26,33 @@ type AuthMode = "login" | "signup" | "verify_pending" | "forgot";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
-function mapAuthError(err: unknown): { message: string; isUnverified?: boolean } {
+function mapAuthError(err: unknown): {
+  message: string;
+  isUnverified?: boolean;
+  isAlreadyRegistered?: boolean;
+} {
   const raw = err instanceof Error ? err.message.toLowerCase() : "";
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code?: unknown }).code || "").toLowerCase()
+      : "";
 
-  if (raw.includes("email not confirmed")) {
+  if (raw.includes("email not confirmed") || code === "email_not_confirmed") {
     return {
       message:
-        "Your email address is not verified yet. Please open the verification link in your inbox (or spam folder) or resend a new link below.",
+        "Your email address is not verified yet. Check your inbox (or spam folder), resend the link below, or if this account was created before turning off email confirmation, confirm/remove it in Supabase Users.",
       isUnverified: true,
+    };
+  }
+  if (
+    raw.includes("already registered") ||
+    raw.includes("already exists") ||
+    code === "user_already_exists"
+  ) {
+    return {
+      message:
+        "An account with this email already exists. Switch to Login to sign in (or reset your password if needed).",
+      isAlreadyRegistered: true,
     };
   }
   if (raw.includes("invalid login credentials")) {
@@ -118,6 +137,7 @@ function AuthPageInner() {
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showUnverifiedResend, setShowUnverifiedResend] = useState(false);
+  const [showSwitchToLogin, setShowSwitchToLogin] = useState(false);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const noticeBanner = noticeBannerText(noticeParam);
@@ -181,6 +201,7 @@ function AuthPageInner() {
     setErrorMsg(null);
     setInfoMsg(null);
     setShowUnverifiedResend(false);
+    setShowSwitchToLogin(false);
 
     const supabase = getSupabaseClient();
     if (!supabase) {
@@ -267,6 +288,7 @@ function AuthPageInner() {
       const mapped = mapAuthError(err);
       setErrorMsg(mapped.message);
       setShowUnverifiedResend(Boolean(mapped.isUnverified));
+      setShowSwitchToLogin(Boolean(mapped.isAlreadyRegistered));
       notify("Authentication notice", mapped.message, "error");
     } finally {
       setSubmitting(false);
@@ -375,6 +397,19 @@ function AuthPageInner() {
                 {resendCooldown > 0
                   ? `Resend verification email (${resendCooldown}s)`
                   : "Resend verification email"}
+              </button>
+            )}
+            {showSwitchToLogin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  setErrorMsg(null);
+                  setShowSwitchToLogin(false);
+                }}
+                className="inline-flex items-center gap-1.5 font-semibold underline"
+              >
+                Switch to Login
               </button>
             )}
           </div>
